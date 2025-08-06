@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SneakerSorter Fast Lookup</title>
+  <style>
+    body { 
+      background: black; color: lime; font-family: monospace; 
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100vh; margin: 0;
+    }
+    input[type="text"] { font-size: 40px; padding: 10px; width: 500px; text-align: center; }
+    input[type="file"] { font-size: 20px; margin-bottom: 20px; color: lime; }
+    .output { font-size: 60px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <input type="file" id="csvFileInput" accept=".csv" />
+  <input id="barcodeInput" placeholder="Scan UPC" disabled />
+  <div class="output" id="output"></div>
+
+  <script>
+    const dataMap = {};
+    const csvFileInput = document.getElementById('csvFileInput');
+    const barcodeInput = document.getElementById('barcodeInput');
+    const output = document.getElementById('output');
+
+    csvFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const text = event.target.result;
+          const lines = text.trim().split('\n');
+          dataMap.length = 0; // Clear previous data
+          for (let line of lines) {
+            const [partNumber, pallet, upc] = line.split(',');
+            if (upc && partNumber && pallet) {
+              dataMap[upc.trim()] = { partNumber: partNumber.trim(), pallet: pallet.trim() };
+            }
+          }
+          barcodeInput.disabled = false;
+          barcodeInput.focus();
+        };
+        reader.readAsText(file);
+      }
+    });
+
+    barcodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const code = barcodeInput.value.trim();
+        if (dataMap[code]) {
+          output.innerHTML = `<div>${dataMap[code].partNumber}</div><div>${dataMap[code].pallet}</div>`;
+        } else {
+          output.innerHTML = `<div style="color:red;">NOT FOUND</div>`;
+        }
+        barcodeInput.value = '';
+      }
+    });
+
+    barcodeInput.focus();
+  </script>
+</body>
+</html>
